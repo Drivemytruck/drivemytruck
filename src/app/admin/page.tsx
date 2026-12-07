@@ -6,7 +6,7 @@ import { decrypt } from "@/lib/crypto";
 import { dateOnly } from "@/lib/format";
 import { Stars, Stat, StatusBadge } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { adminResetPassword, resolveNoShowDispute, reviewDocument, setCompanyStatus, toggleReviewHidden, toggleSuspend } from "./actions";
+import { adminResetPassword, resolveNoShowDispute, resolveReviewReports, reviewDocument, setCompanyStatus, toggleReviewHidden, toggleSuspend } from "./actions";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -22,6 +22,22 @@ export default async function AdminPage() {
     db.user.findMany({ include: { driver: true, company: true }, orderBy: { createdAt: "desc" }, take: 50 }),
     db.review.findMany({ include: { author: { select: { email: true } }, subject: { select: { email: true } } }, orderBy: { createdAt: "desc" }, take: 30 }),
   ]);
+  const reported = await db.review.findMany({
+    where: { reports: { some: { status: "OPEN" } } },
+    include: {
+      author: { select: { email: true } },
+      subject: { select: { email: true } },
+      reports: { where: { status: "OPEN" }, orderBy: { createdAt: "asc" } },
+    },
+    take: 30,
+  });
+  const reasonLabel: Record<string, string> = {
+    OFFENSIVE: "Offensive or abusive",
+    FAKE: "Fake / not about a real job",
+    PERSONAL_DATA: "Contains personal data",
+    WRONG_PERSON: "About someone else",
+    OTHER: "Other",
+  };
   const disputes = await db.booking.findMany({
     where: { status: "NO_SHOW", disputeStatus: "OPEN" },
     include: { job: true, driver: true, company: true },
@@ -47,6 +63,42 @@ export default async function AdminPage() {
         <Stat label="Open jobs" value={openJobs} href="/admin/jobs?status=OPEN" />
         <Stat label="Bookings" value={bookings} href="/admin/bookings" />
       </div>
+
+      {reported.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="h2">🚩 Reported reviews ({reported.length})</h2>
+          <p className="text-xs text-slate-500">
+            Hide only reviews that break the rules (abuse, discrimination, personal data, fake, about someone else). A negative but honest review stays — the
+            person can reply publicly.
+          </p>
+          {reported.map((r) => (
+            <form key={r.id} action={resolveReviewReports} className="card space-y-2 p-4 text-sm">
+              <input type="hidden" name="reviewId" value={r.id} />
+              <div>
+                <Stars value={r.rating} /> <span className="text-slate-500">{r.author.email} → {r.subject.email}</span>
+              </div>
+              {r.comment && <p className="rounded-lg bg-slate-50 p-2 text-slate-700">“{r.comment}”</p>}
+              {r.reply && <p className="rounded-lg bg-sky-50 p-2 text-slate-700">Reply: “{r.reply}”</p>}
+              <ul className="space-y-1">
+                {r.reports.map((rep) => (
+                  <li key={rep.id} className="text-brand-700">
+                    🚩 {reasonLabel[rep.reason] ?? rep.reason}
+                    {rep.note ? ` — “${rep.note}”` : ""}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <button name="decision" value="HIDE" className="btn-navy btn-sm">
+                  Breaks the rules — hide review
+                </button>
+                <button name="decision" value="KEEP" className="btn-outline btn-sm">
+                  Keep review
+                </button>
+              </div>
+            </form>
+          ))}
+        </section>
+      )}
 
       {(disputes.length > 0 || flagged.length > 0) && (
         <section className="space-y-2">

@@ -184,7 +184,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
         </section>
       )}
 
-      <ReviewList summary={summary} tx={tx} />
+      <ReviewList summary={summary} tx={tx} viewerId={viewer.id} subjectId={driver.user.id} subjectName={displayName} />
     </div>
   );
 }

@@ -20,6 +20,9 @@ export async function visibleReviewsFor(subjectUserId: string) {
     .filter((r) => r.booking._count.reviews >= 2 || (r.booking.completedAt && r.booking.completedAt.getTime() < cutoff))
     .map((r) => ({
       id: r.id,
+      authorId: r.authorId,
+      reply: r.reply,
+      replyAt: r.replyAt,
       rating: r.rating,
       comment: r.comment,
       createdAt: r.createdAt,

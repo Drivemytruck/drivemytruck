@@ -336,7 +336,10 @@ model Review {
   rating    Int // 1-5
   comment   String?
   hidden    Boolean  @default(false) // admin moderation
+  reply     String? // public response from the person reviewed
+  replyAt   DateTime?
   createdAt DateTime @default(now())
+  reports   ReviewReport[]
 
   @@unique([bookingId, authorId])
   @@index([subjectId])
@@ -425,4 +428,26 @@ model ProfileView {
 
   @@index([companyId, createdAt])
   @@index([driverId])
+}
+
+enum ReportStatus {
+  OPEN
+  UPHELD // review hidden
+  DISMISSED // review stays
+}
+
+/// Someone flagged a review for moderation.
+model ReviewReport {
+  id         String       @id @default(cuid())
+  reviewId   String
+  review     Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporterId String
+  reason     String // OFFENSIVE | FAKE | PERSONAL_DATA | WRONG_PERSON | OTHER
+  note       String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  @@unique([reviewId, reporterId])
+  @@index([status])
 }

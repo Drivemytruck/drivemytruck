@@ -118,6 +118,8 @@ export default function Terms() {
                 "Reviews can only be left after a real completed (or no-show) booking, and must be honest and about that job.",
                 "Reviews are published when both sides have reviewed, or after 14 days.",
                 "We don't remove reviews just because they're negative. We remove reviews that are fake, abusive, discriminatory, contain personal data or are otherwise unlawful.",
+                "The person reviewed can post one public reply to each review. Replies follow the same rules as reviews.",
+                "Anyone can report a review they believe breaks these rules. Our team checks every report and tells the person who reported it what we decided.",
                 "Offering or accepting anything in exchange for a review (positive or negative) is not allowed.",
               ])}
             </>

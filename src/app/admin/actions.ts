@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { DOCUMENT_TYPES } from "@/lib/constants";
 import { audit } from "@/lib/audit";
+import { addNotification } from "@/lib/notify";
+import { makeTx } from "@/lib/tx";
 import { NO_SHOW_LIMIT } from "@/lib/reliability";
 
 const STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
@@ -68,6 +70,29 @@ export async function toggleReviewHidden(fd: FormData) {
   if (r) {
     await db.review.update({ where: { id: r.id }, data: { hidden: !r.hidden } });
     await audit(admin.id, r.hidden ? "UNHIDE_REVIEW" : "HIDE_REVIEW", r.subjectId, r.id);
+  }
+  revalidatePath("/admin", "layout");
+}
+
+/** Decide on reported reviews: hide it (reports upheld) or keep it (reports dismissed). Reporters are told. */
+export async function resolveReviewReports(fd: FormData) {
+  const admin = await requireUser("ADMIN");
+  const review = await db.review.findUnique({ where: { id: String(fd.get("reviewId")) }, include: { reports: { where: { status: "OPEN" } } } });
+  if (!review) return;
+  const hide = fd.get("decision") === "HIDE";
+  await db.$transaction([
+    db.review.update({ where: { id: review.id }, data: { hidden: hide ? true : review.hidden } }),
+    db.reviewReport.updateMany({ where: { reviewId: review.id, status: "OPEN" }, data: { status: hide ? "UPHELD" : "DISMISSED", resolvedAt: new Date() } }),
+  ]);
+  await audit(admin.id, hide ? "REVIEW_REPORT_UPHELD" : "REVIEW_REPORT_DISMISSED", review.subjectId, review.id);
+  for (const r of review.reports) {
+    const u = await db.user.findUnique({ where: { id: r.reporterId }, select: { locale: true } });
+    const tx = makeTx(u?.locale === "pl" ? "pl" : "en");
+    await addNotification(r.reporterId, {
+      icon: hide ? "✅" : "ℹ️",
+      title: hide ? tx("We removed the review you reported") : tx("We checked the review you reported"),
+      body: hide ? null : tx("It doesn't break our review rules, so it stays. The person reviewed can post a public reply."),
+    });
   }
   revalidatePath("/admin", "layout");
 }

@@ -55,7 +55,7 @@ export default async function CompanyPublicPage({ params }: { params: Promise<{ 
         {company.about && <p className="mt-4 whitespace-pre-line text-slate-700">{company.about}</p>}
       </div>
 
-      <ReviewList summary={summary} tx={tx} />
+      <ReviewList summary={summary} tx={tx} viewerId={viewer.id} subjectId={company.user.id} subjectName={company.companyName} />
 
       {company.jobs.length > 0 && (
         <section className="card p-5">
