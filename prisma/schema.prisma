@@ -173,6 +173,7 @@ model DriverProfile {
   permReminderSentAt    DateTime?
   availabilityUpdatedAt DateTime? // last time the driver added new available days
   jobAlertsEnabled      Boolean            @default(true) // emails about new jobs nearby
+  hideFromAgencies      Boolean            @default(false) // agencies can't find or invite this driver
   lastJobDigestAt       DateTime?
   verificationStatus    VerificationStatus @default(PENDING)
   createdAt             DateTime           @default(now())
@@ -230,6 +231,7 @@ model CompanyProfile {
   lng                  Float?
   about                String?
   verificationStatus   VerificationStatus @default(PENDING)
+  isAgency             Boolean            @default(false) // recruitment / staffing agency (shown to drivers)
   alertsEnabled        Boolean            @default(true) // emails about drivers becoming available nearby
   alertRadiusMiles     Int                @default(30)
   alertClasses         String[] // empty = any class
@@ -412,4 +414,15 @@ model Offer {
   createdAt     DateTime    @default(now())
 
   @@index([applicationId, status])
+}
+
+/// A company opened a driver's profile (before any booking). Used for a daily cap against scraping.
+model ProfileView {
+  id        String   @id @default(cuid())
+  companyId String
+  driverId  String
+  createdAt DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([driverId])
 }

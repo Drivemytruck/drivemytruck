@@ -678,4 +678,24 @@ export const PL: Record<string, string> = {
   "You confirmed you've read these · {when}": "Potwierdziłeś, że przeczytałeś · {when}",
   "I've read the instructions": "Przeczytałem instrukcje",
   "Sent · {when}. The driver can open them now.": "Wysłane · {when}. Kierowca może je już otworzyć.",
+
+  // Agencies & driver privacy
+  Agency: "Agencja",
+  "We're verifying your company": "Weryfikujemy Twoją firmę",
+  "To protect drivers' details, only verified companies can search drivers and invite them. We usually check new companies within 1 working day — adding your Companies House number in your profile speeds it up. Drivers can already see and apply to your jobs.":
+    "Żeby chronić dane kierowców, tylko zweryfikowane firmy mogą wyszukiwać i zapraszać kierowców. Nowe firmy sprawdzamy zwykle w ciągu 1 dnia roboczego — numer z Companies House w profilu przyspiesza sprawę. Kierowcy już teraz widzą Twoje zlecenia i mogą się zgłaszać.",
+  "Daily limit reached": "Dzienny limit wyczerpany",
+  "To protect drivers, each company can open up to {n} new driver profiles a day. You can still see drivers who applied to your jobs. Try again tomorrow.":
+    "Żeby chronić kierowców, każda firma może otworzyć do {n} nowych profili kierowców dziennie. Kierowców, którzy zgłosili się do Twoich zleceń, nadal widzisz. Spróbuj jutro.",
+  "Only verified companies can invite drivers. We'll verify your company soon.": "Tylko zweryfikowane firmy mogą zapraszać kierowców. Wkrótce zweryfikujemy Twoją firmę.",
+  Privacy: "Prywatność",
+  "Companies see only your first name and initial (e.g. “Alex T.”) until they book you. Your phone and email are shared only after a booking.":
+    "Do momentu rezerwacji firmy widzą tylko Twoje imię i inicjał nazwiska (np. „Alex T.”). Telefon i e-mail udostępniamy dopiero po rezerwacji.",
+  "Don't show me to recruitment agencies": "Nie pokazuj mnie agencjom pośrednictwa",
+  "Agencies won't find you in search or be able to invite you. You'll still see their jobs (marked “Agency”) and can apply if you want.":
+    "Agencje nie znajdą Cię w wyszukiwarce i nie będą mogły Cię zaprosić. Nadal zobaczysz ich oferty (oznaczone „Agencja”) i możesz się zgłosić, jeśli chcesz.",
+  "Saved — agencies can't find or invite you.": "Zapisane — agencje nie mogą Cię znaleźć ani zaprosić.",
+  "Saved — agencies can find you too.": "Zapisane — agencje też mogą Cię znaleźć.",
+  "Please keep contact on Drive My Truck — no phone numbers, emails, WhatsApp or social media. Contact details are shared automatically once a booking is confirmed.":
+    "Kontaktujcie się przez Drive My Truck — bez numerów telefonów, maili, WhatsAppa i social mediów. Dane kontaktowe udostępniamy automatycznie po potwierdzeniu rezerwacji.",
 };

@@ -11,7 +11,7 @@ import { tr } from "@/lib/i18n";
 import type { ActionState } from "@/components/forms";
 
 const registerSchema = z.object({
-  role: z.enum(["DRIVER", "COMPANY"]),
+  role: z.enum(["DRIVER", "COMPANY", "AGENCY"]),
   name: z.string().trim().min(2, "Please enter your name").max(120),
   email: z.string().trim().toLowerCase().email("Please enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters").max(200),
@@ -32,7 +32,9 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
     };
     return { error: await tr(parsed.error.issues[0]?.message ?? "Please check the form.", pl[String(field)] ?? "Sprawdź formularz.") };
   }
-  const { role, name, email, password, postcode } = parsed.data;
+  const { name, email, password, postcode } = parsed.data;
+  const isAgency = parsed.data.role === "AGENCY";
+  const role: "DRIVER" | "COMPANY" = parsed.data.role === "DRIVER" ? "DRIVER" : "COMPANY";
 
   if (await db.user.findUnique({ where: { email } })) {
     return { error: await tr("An account with this email already exists. Try logging in.", "Konto z tym adresem e-mail już istnieje. Spróbuj się zalogować.") };
@@ -58,7 +60,7 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
         ? {}
         : role === "DRIVER"
           ? { driver: { create: { fullName: name, postcode: geo.postcode, town: geo.town, lat: geo.lat, lng: geo.lng } } }
-          : { company: { create: { companyName: name, postcode: geo.postcode, town: geo.town, lat: geo.lat, lng: geo.lng } } }),
+          : { company: { create: { companyName: name, isAgency, postcode: geo.postcode, town: geo.town, lat: geo.lat, lng: geo.lng } } }),
     },
   });
 

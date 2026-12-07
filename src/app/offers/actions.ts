@@ -1,5 +1,6 @@
 "use server";
 
+import { shortName } from "@/lib/names";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db } from "@/lib/db";
@@ -44,7 +45,7 @@ export async function proposeTerms(_: ActionState, fd: FormData): Promise<Action
       notifyUser(job.company.userId, (tx, lang) => ({
         subject: tx("{name} proposed different terms", { name: driver.fullName.split(" ")[0] }),
         paragraphs: [
-          tx("{name} would like to do your job on these terms:", { name: driver.fullName }),
+          tx("{name} would like to do your job on these terms:", { name: shortName(driver.fullName) }),
           termsLabel(terms, tx, lang),
           ...(terms.note ? [`“${terms.note}”`] : []),
           tx("You can accept, make a counter-offer or decline."),

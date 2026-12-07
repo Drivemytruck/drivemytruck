@@ -31,6 +31,8 @@ export async function notifyJobMatches(driverId: string, newDates: Date[]) {
   let sent = 0;
   for (const job of jobs) {
     if (!job.company.alertsEnabled || job.company.user.suspended) continue;
+    // Driver details only go to verified companies, and never to agencies the driver opted out of.
+    if (job.company.verificationStatus !== "VERIFIED" || (job.company.isAgency && driver.hideFromAgencies)) continue;
     if (!canDriveClass(driver.licenceClasses, job.licenceClass)) continue;
     const day = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(job.startAt) + "T00:00:00Z");
     const slot = driver.availability.find((a) => a.date.getTime() === day.getTime());
@@ -77,7 +79,7 @@ export async function sendAvailabilityDigests() {
   const today = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(now) + "T00:00:00Z");
   const horizon = new Date(today.getTime() + 14 * 86400000);
   const companies = await db.companyProfile.findMany({
-    where: { alertsEnabled: true, lat: { not: null }, user: { suspended: false } },
+    where: { alertsEnabled: true, verificationStatus: "VERIFIED", lat: { not: null }, user: { suspended: false } },
     include: { user: { select: { email: true, locale: true } } },
   });
   if (!companies.length) return 0;
@@ -90,7 +92,7 @@ export async function sendAvailabilityDigests() {
   for (const c of companies) {
     const after = c.lastDigestAt ?? since;
     const matches = drivers
-      .filter((d) => d.availabilityUpdatedAt! > after && d.availability.length)
+      .filter((d) => d.availabilityUpdatedAt! > after && d.availability.length && !(c.isAgency && d.hideFromAgencies))
       .filter((d) => !c.alertClasses.length || c.alertClasses.some((cl) => canDriveClass(d.licenceClasses, cl)))
       .map((d) => ({ d, dist: distanceMiles(c, d) }))
       .filter(({ dist }) => dist != null && dist <= c.alertRadiusMiles)

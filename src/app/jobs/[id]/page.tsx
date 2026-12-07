@@ -15,7 +15,7 @@ import { avatarUrl } from "@/lib/avatar";
 import { reliabilityOf } from "@/lib/reliability";
 import { ReliabilityBadges } from "@/components/ReliabilityBadges";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Avatar, Stars, StatusBadge } from "@/components/ui";
+import { AgencyChip, Avatar, Stars, StatusBadge } from "@/components/ui";
 import { applyToJob, withdrawApplication } from "@/app/driver/actions";
 
 export const metadata: Metadata = { title: "Job" };
@@ -56,7 +56,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="h1">{tx("{class} driver", { class: licenceLabel(job.licenceClass) })}</h1>
-            <p className="mt-1 text-slate-600">{job.company.companyName}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-slate-600">
+              {job.company.companyName}
+              {job.company.isAgency && <AgencyChip tx={tx} />}
+            </p>
           </div>
           <div className="text-right">
             <p className="text-3xl font-extrabold text-brand-500">{money(job.payAmount)}</p>

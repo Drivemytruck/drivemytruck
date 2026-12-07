@@ -40,6 +40,16 @@ export async function setCompanyStatus(fd: FormData) {
   revalidatePath("/admin", "layout");
 }
 
+/** Agencies are labelled for drivers, and drivers can hide from them — only admin can change the flag. */
+export async function toggleAgency(fd: FormData) {
+  const admin = await requireUser("ADMIN");
+  const c = await db.companyProfile.findUnique({ where: { id: String(fd.get("companyId")) } });
+  if (!c) return;
+  await db.companyProfile.update({ where: { id: c.id }, data: { isAgency: !c.isAgency } });
+  await audit(admin.id, c.isAgency ? "UNMARK_AGENCY" : "MARK_AGENCY", c.userId);
+  revalidatePath("/admin", "layout");
+}
+
 export async function toggleSuspend(fd: FormData) {
   const admin = await requireUser("ADMIN");
   const id = String(fd.get("userId"));

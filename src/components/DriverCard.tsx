@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { licenceLabel } from "@/lib/constants";
+import { shortName } from "@/lib/names";
 import { money } from "@/lib/format";
 import { Avatar, Stars } from "./ui";
 import { ReliabilityBadges } from "./ReliabilityBadges";
@@ -51,7 +52,7 @@ export function DriverCard({
         <Avatar name={driver.fullName} src={photo} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-bold text-navy-900">{driver.fullName}</p>
+            <p className="font-bold text-navy-900">{shortName(driver.fullName)}</p>
             {driver.verificationStatus === "VERIFIED" && <span className="chip bg-emerald-50 text-emerald-700">✓ {tx("Verified")}</span>}
           </div>
           <p className="text-sm text-slate-600">

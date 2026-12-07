@@ -87,7 +87,9 @@ export default function Privacy() {
         {
           h: "Who can see your information",
           body: ul([
-            "Companies see a driver's name, photo, licence classes, skills, area (town), rate, availability, reviews, reliability and “✓ Verified” status — never document numbers.",
+            "Verified companies see a driver's first name and initial, photo, licence classes, skills, area (town), rate, availability, reviews, reliability and “✓ Verified” status — never document numbers. The full name is shown once they've booked or hired the driver.",
+            "Recruitment agencies are labelled as agencies. Drivers can choose not to be shown to agencies at all (Profile → Privacy).",
+            "We record which driver profiles each company opens, to enforce a daily limit and detect misuse.",
             "Drivers see a company's name, logo, area, adverts, reviews and reliability.",
             "Phone numbers and email addresses are shared only after a booking is confirmed, or with a company when a driver responds to a permanent role.",
             "Our small admin team can see account and document details to verify and support users. Admin actions are logged.",

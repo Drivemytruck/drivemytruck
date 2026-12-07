@@ -86,6 +86,23 @@ const statusText: Record<string, string> = {
   NO_SHOW: "Driver no-show",
 };
 
+/** Shown wherever drivers see a company, so they know when they're dealing with an agency. */
+export function AgencyChip({ tx = (s) => s }: { tx?: Tx }) {
+  return <span className="chip bg-amber-50 text-amber-800">🏢 {tx("Agency")}</span>;
+}
+
+/** Shown to companies that aren't verified yet, in place of driver search results. */
+export function VerifyNotice({ tx = (s) => s }: { tx?: Tx }) {
+  return (
+    <div className="card border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      <p className="font-semibold">🔒 {tx("We're verifying your company")}</p>
+      <p className="mt-1">
+        {tx("To protect drivers' details, only verified companies can search drivers and invite them. We usually check new companies within 1 working day — adding your Companies House number in your profile speeds it up. Drivers can already see and apply to your jobs.")}
+      </p>
+    </div>
+  );
+}
+
 export function StatusBadge({ status, tx = (s) => s }: { status: string; tx?: Tx }) {
   return <span className={`chip ${statusStyles[status] ?? "bg-slate-100 text-slate-700"}`}>{tx(statusText[status] ?? status)}</span>;
 }

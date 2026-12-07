@@ -1,5 +1,7 @@
 "use server";
 
+import { shortName } from "@/lib/names";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { DocumentType, PayType } from "@prisma/client";
@@ -219,8 +221,8 @@ export async function applyToJob(_: ActionState, fd: FormData): Promise<ActionSt
               : tx("{name} is available for your job", { name: driver.fullName.split(" ")[0] }),
           paragraphs: [
             job.kind === "PERMANENT"
-              ? tx("{name} is interested in your permanent role:", { name: driver.fullName })
-              : tx("{name} says they're available for your job:", { name: driver.fullName }),
+              ? tx("{name} is interested in your permanent role:", { name: shortName(driver.fullName) })
+              : tx("{name} says they're available for your job:", { name: shortName(driver.fullName) }),
             line(job, lang),
             ...(message ? [`“${message}”`] : []),
           ],
@@ -279,4 +281,12 @@ export async function saveJobAlerts(_: ActionState, fd: FormData): Promise<Actio
   await db.driverProfile.update({ where: { id: driver.id }, data: { jobAlertsEnabled: on } });
   revalidatePath("/driver/profile");
   return { ok: await T(on ? "Saved — we'll email you about new jobs near you." : "Saved — job emails are off.") };
+}
+
+export async function savePrivacy(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { driver } = await requireDriver();
+  const hide = fd.get("hideFromAgencies") === "on";
+  await db.driverProfile.update({ where: { id: driver.id }, data: { hideFromAgencies: hide } });
+  revalidatePath("/driver/profile");
+  return { ok: await T(hide ? "Saved — agencies can't find or invite you." : "Saved — agencies can find you too.") };
 }

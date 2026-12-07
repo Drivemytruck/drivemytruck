@@ -11,7 +11,7 @@ import { avatarUrl } from "@/lib/avatar";
 import { reliabilityOf } from "@/lib/reliability";
 import { ReliabilityBadges } from "@/components/ReliabilityBadges";
 import { ReviewList } from "@/components/Reviews";
-import { Avatar, StatusBadge } from "@/components/ui";
+import { AgencyChip, Avatar, StatusBadge } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Company" };
 
@@ -43,6 +43,7 @@ export default async function CompanyPublicPage({ params }: { params: Promise<{ 
             <h1 className="h1">{company.companyName}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
               <StatusBadge status={company.verificationStatus} tx={tx} />
+              {company.isAgency && <AgencyChip tx={tx} />}
               {company.town && <span>📍 {company.town}</span>}
               <span>· {company._count.bookings} jobs completed</span>
             </div>

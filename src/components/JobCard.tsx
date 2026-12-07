@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { licenceLabel } from "@/lib/constants";
 import { dateOnly, money, relativeDay, timeOnly, payUnit } from "@/lib/format";
-import { Stars, StatusBadge } from "./ui";
+import { AgencyChip, Stars, StatusBadge } from "./ui";
 import type { Tx } from "@/lib/tx";
 
 export type JobCardData = {
@@ -21,6 +21,7 @@ export type JobCardData = {
   vehicleType: string | null;
   companyName: string;
   companyVerified?: boolean;
+  isAgency?: boolean;
   rating?: { average: number | null; count: number };
   distance?: number | null;
   badge?: string;
@@ -36,6 +37,7 @@ export function JobCard({ job, href, tx = (s) => s }: { job: JobCardData; href: 
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
             <span className="truncate">{job.companyName}</span>
             {job.companyVerified && <span className="chip bg-emerald-50 text-emerald-700">✓ {tx("Verified")}</span>}
+            {job.isAgency && <AgencyChip tx={tx} />}
           </p>
           {job.rating && (
             <div className="mt-1">

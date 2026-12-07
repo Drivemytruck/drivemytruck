@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { canBrowseDrivers, shortName, visibleTo } from "@/lib/privacy";
 import { getTx } from "@/lib/i18n";
 import { markReadByLink } from "@/lib/notify";
 import { Negotiation } from "@/components/Negotiation";
@@ -16,7 +17,7 @@ import { reliabilityFor } from "@/lib/reliability";
 import { dayRateLabel, jobFitsWindow, windowLabel } from "@/lib/availability";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { DriverCard } from "@/components/DriverCard";
-import { Empty, StatusBadge } from "@/components/ui";
+import { Empty, StatusBadge, VerifyNotice } from "@/components/ui";
 import { acceptApplicant, cancelJob, inviteDriver, markHired, renewJob } from "../../actions";
 import { daysLeft, isLive } from "@/lib/jobs";
 import { PERM_LISTING_DAYS } from "@/lib/constants";
@@ -69,6 +70,8 @@ export default async function CompanyJobPage({
             where: {
               id: { notIn: [...alreadyInvolved] },
               user: { suspended: false },
+              ...visibleTo(company),
+              ...(canBrowseDrivers(company) ? {} : { id: "-" }), // unverified companies get no suggestions
               licenceClasses: { hasSome: classesThatCover(job.licenceClass) },
               openToPermanent: true,
               permanentUntil: { gt: new Date() },
@@ -88,6 +91,8 @@ export default async function CompanyJobPage({
             where: {
               id: { notIn: [...alreadyInvolved] },
               user: { suspended: false },
+              ...visibleTo(company),
+              ...(canBrowseDrivers(company) ? {} : { id: "-" }), // unverified companies get no suggestions
               licenceClasses: { hasSome: classesThatCover(job.licenceClass) },
               availability: { some: { date: jobDay } },
             },
@@ -222,7 +227,7 @@ export default async function CompanyJobPage({
                   )}
                   {!perm && (
                     <div className="mt-3">
-                      <Negotiation viewer="COMPANY" applicationId={a.id} jobId={job.id} offers={a.offers} job={job} otherName={a.driver.fullName.split(" ")[0]} tx={tx} lang={lang} />
+                      <Negotiation viewer="COMPANY" applicationId={a.id} jobId={job.id} offers={a.offers} job={job} otherName={shortName(a.driver.fullName)} tx={tx} lang={lang} />
                     </div>
                   )}
                 </DriverCard>
@@ -238,7 +243,7 @@ export default async function CompanyJobPage({
               {invited.map((a) => (
                 <DriverCard key={a.id} driver={a.driver} photo={avatarUrl(a.driver.user)} reliability={reliability.get(a.driver.user.id)} rating={ratings.get(a.driver.user.id)} distance={distanceMiles(a.driver, job)} tx={tx}>
                   {!perm && (
-                    <Negotiation viewer="COMPANY" applicationId={a.id} jobId={job.id} offers={a.offers} job={job} otherName={a.driver.fullName.split(" ")[0]} tx={tx} lang={lang} />
+                    <Negotiation viewer="COMPANY" applicationId={a.id} jobId={job.id} offers={a.offers} job={job} otherName={shortName(a.driver.fullName)} tx={tx} lang={lang} />
                   )}
                 </DriverCard>
               ))}
@@ -247,7 +252,9 @@ export default async function CompanyJobPage({
 
           <section className="space-y-3">
             <h2 className="h2">{perm ? tx("Drivers looking for permanent work nearby") : tx("Suggested drivers available that day")}</h2>
-            {suggestions.length ? (
+            {!canBrowseDrivers(company) ? (
+              <VerifyNotice tx={tx} />
+            ) : suggestions.length ? (
               suggestions.map(({ d, distance, day }) => (
                 <DriverCard
                   key={d.id}

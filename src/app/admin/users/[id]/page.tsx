@@ -13,8 +13,8 @@ import { ratingSummary } from "@/lib/reviews";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Info, RowLink, Section } from "@/components/admin";
 import { ReliabilityBadges } from "@/components/ReliabilityBadges";
-import { Avatar, Stars, StatusBadge } from "@/components/ui";
-import { adminResetPassword, reviewDocument, setCompanyStatus, toggleSuspend } from "../../actions";
+import { AgencyChip, Avatar, Stars, StatusBadge } from "@/components/ui";
+import { adminResetPassword, reviewDocument, setCompanyStatus, toggleAgency, toggleSuspend } from "../../actions";
 
 export const metadata: Metadata = { title: "Admin · User" };
 
@@ -69,6 +69,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <div className="mt-2 flex flex-wrap gap-1.5">
             {d && <StatusBadge status={d.verificationStatus} />}
             {c && <StatusBadge status={c.verificationStatus} />}
+            {c?.isAgency && <AgencyChip />}
             {user.suspended && <span className="chip bg-slate-200 text-slate-700">Suspended</span>}
             {user.role !== "ADMIN" && <ReliabilityBadges r={reliability} role={user.role} />}
           </div>
@@ -98,6 +99,12 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               <input type="hidden" name="userId" value={user.id} />
               <button className="btn-outline btn-sm">{user.suspended ? "Unsuspend" : "Suspend"}</button>
             </form>
+            {c && (
+              <form action={toggleAgency}>
+                <input type="hidden" name="companyId" value={c.id} />
+                <button className="btn-outline btn-sm">{c.isAgency ? "Unmark agency" : "Mark as agency"}</button>
+              </form>
+            )}
             {c && c.verificationStatus !== "VERIFIED" && (
               <form action={setCompanyStatus}>
                 <input type="hidden" name="companyId" value={c.id} />

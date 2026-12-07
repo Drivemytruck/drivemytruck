@@ -5,7 +5,7 @@ import { requireDriver } from "@/lib/session";
 import { LICENCE_CLASSES, SKILLS } from "@/lib/constants";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { CheckboxGroup, Field, StatusBadge } from "@/components/ui";
-import { saveJobAlerts, savePermanentPrefs, updateDriverProfile } from "../actions";
+import { saveJobAlerts, savePrivacy, savePermanentPrefs, updateDriverProfile } from "../actions";
 import { EMPLOYMENT_TYPES } from "@/lib/constants";
 import { isSeekingPermanent } from "@/lib/jobs";
 import { dateOnly } from "@/lib/format";
@@ -68,6 +68,23 @@ export default async function DriverProfilePage({ searchParams }: { searchParams
             <input type="checkbox" name="jobAlertsEnabled" defaultChecked={driver.jobAlertsEnabled} className="h-5 w-5 accent-brand-500" />
             {tx("Email me about new jobs near me")}
           </label>
+          <SubmitButton className="btn-outline btn-sm" pendingText={tx("Saving…")}>
+            {tx("Save")}
+          </SubmitButton>
+        </ActionForm>
+      </section>
+
+      <section className="card p-5 sm:p-6">
+        <h2 className="h2">🔒 {tx("Privacy")}</h2>
+        <p className="muted mt-1">
+          {tx("Companies see only your first name and initial (e.g. “Alex T.”) until they book you. Your phone and email are shared only after a booking.")}
+        </p>
+        <ActionForm action={savePrivacy} className="mt-3 space-y-3">
+          <label className="flex items-start gap-3 font-semibold text-navy-900">
+            <input type="checkbox" name="hideFromAgencies" defaultChecked={driver.hideFromAgencies} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-500" />
+            {tx("Don't show me to recruitment agencies")}
+          </label>
+          <p className="text-xs text-slate-500">{tx("Agencies won't find you in search or be able to invite you. You'll still see their jobs (marked “Agency”) and can apply if you want.")}</p>
           <SubmitButton className="btn-outline btn-sm" pendingText={tx("Saving…")}>
             {tx("Save")}
           </SubmitButton>

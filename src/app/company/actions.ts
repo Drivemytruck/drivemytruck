@@ -18,6 +18,7 @@ import { getTx } from "@/lib/i18n";
 const T = async (s: string, v?: Record<string, string | number>) => (await getTx()).tx(s, v);
 import type { ActionState } from "@/components/forms";
 import { INSTR_KEYS } from "@/lib/instructions";
+import { canBrowseDrivers } from "@/lib/privacy";
 import { encrypt } from "@/lib/crypto";
 
 const opt = (s: z.ZodString) => s.optional().transform((v) => (v ? v : null));
@@ -236,8 +237,10 @@ export async function inviteDriver(_: ActionState, fd: FormData): Promise<Action
   const { job } = await ownJob(String(fd.get("jobId")));
   const driverId = String(fd.get("driverId"));
   if (job.status !== "OPEN") return { error: await T("That job is no longer open.") };
+  const company = await db.companyProfile.findUniqueOrThrow({ where: { id: job.companyId } });
+  if (!canBrowseDrivers(company)) return { error: await T("Only verified companies can invite drivers. We'll verify your company soon.") };
   const driver = await db.driverProfile.findUnique({ where: { id: driverId } });
-  if (!driver) return { error: await T("Driver not found.") };
+  if (!driver || (company.isAgency && driver.hideFromAgencies)) return { error: await T("Driver not found.") };
   if (!canDriveClass(driver.licenceClasses, job.licenceClass)) return { error: await T("This driver's licence doesn't cover that job.") };
   const existing = await db.application.findUnique({ where: { jobId_driverId: { jobId: job.id, driverId } } });
   if (existing && ["APPLIED", "ACCEPTED"].includes(existing.status)) return { ok: await T("This driver has already applied — you can book them on the job page.") };
@@ -247,7 +250,6 @@ export async function inviteDriver(_: ActionState, fd: FormData): Promise<Action
     update: { status: "INVITED" },
   });
   revalidatePath(`/drivers/${driverId}`);
-  const company = await db.companyProfile.findUnique({ where: { id: job.companyId }, select: { companyName: true } });
   after(() =>
     notifyUser(driver.userId, (tx, lang) => ({
       subject: tx("{company} invited you to a job", { company: company?.companyName ?? "" }),

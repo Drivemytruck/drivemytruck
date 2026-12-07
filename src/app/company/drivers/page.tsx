@@ -12,7 +12,8 @@ import { reliabilityFor } from "@/lib/reliability";
 import { dayRateLabel, todayDate, windowLabel } from "@/lib/availability";
 import { DriverCard } from "@/components/DriverCard";
 import { DriversMapLoader } from "@/components/DriversMapLoader";
-import { Empty } from "@/components/ui";
+import { Empty, VerifyNotice } from "@/components/ui";
+import { canBrowseDrivers, shortName, visibleTo } from "@/lib/privacy";
 
 export const metadata: Metadata = { title: "Find drivers" };
 
@@ -25,6 +26,13 @@ export default async function FindDriversPage({
 }) {
   const { tx, lang } = await getTx();
   const { company } = await requireCompany();
+  if (!canBrowseDrivers(company))
+    return (
+      <div className="page max-w-2xl space-y-4">
+        <h1 className="h1">{tx("Find drivers")}</h1>
+        <VerifyNotice tx={tx} />
+      </div>
+    );
   const sp = await searchParams;
   const jobClass = LICENCE_CLASSES.some((c) => c.value === sp.class) ? sp.class! : "";
   const today = todayDate();
@@ -41,6 +49,7 @@ export default async function FindDriversPage({
   const drivers = await db.driverProfile.findMany({
     where: {
       user: { suspended: false },
+      ...visibleTo(company),
       licenceClasses: covering ? { hasSome: covering } : { isEmpty: false },
       ...(verifiedOnly ? { verificationStatus: "VERIFIED" } : {}),
       ...(permOnly ? { openToPermanent: true, permanentUntil: { gt: new Date() } } : {}),
@@ -187,7 +196,7 @@ export default async function FindDriversPage({
                   id: d.id,
                   ...pos,
                   label: `${d.fullName.split(" ")[0]}${rate ? ` · ${rate}` : ""}`,
-                  name: d.fullName,
+                  name: shortName(d.fullName),
                   info: `${d.licenceClasses.map(licenceLabel).join(", ")}${d.town ? ` · ${d.town}` : ""}`,
                   when: availText(slot) ?? "",
                   verified: d.verificationStatus === "VERIFIED",

@@ -56,7 +56,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
           ],
         },
         include: {
-          company: { select: { companyName: true, verificationStatus: true, userId: true } },
+          company: { select: { companyName: true, verificationStatus: true, userId: true, isAgency: true } },
           applications: { where: { driverId: driver.id }, select: { status: true } },
         },
         orderBy: { startAt: "asc" },
@@ -208,6 +208,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
                 ...job,
                 companyName: job.company.companyName,
                 companyVerified: job.company.verificationStatus === "VERIFIED",
+                isAgency: job.company.isAgency,
                 rating: ratings.get(job.company.userId),
                 distance,
                 badge: job.applications[0]?.status,

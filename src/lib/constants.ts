@@ -117,4 +117,4 @@ export const PERM_LISTING_DAYS = 14;
 export const PERM_SEEKING_DAYS = 30;
 
 /** Bump when the Terms or Privacy Policy change materially; users' acceptance is recorded against it. */
-export const TERMS_VERSION = "2026-11-24";
+export const TERMS_VERSION = "2026-12-07";

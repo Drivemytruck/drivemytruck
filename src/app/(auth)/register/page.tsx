@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Create account" };
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   const { role } = await searchParams;
-  const initial = role === "company" ? "COMPANY" : "DRIVER";
+  const initial = role === "company" ? "COMPANY" : role === "agency" ? "AGENCY" : "DRIVER";
   const { t: d } = await getDict();
   const t = d.auth;
   return (
@@ -20,14 +20,15 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <ActionForm action={register} className="space-y-4">
           <fieldset>
             <legend className="label">{t.iAm}</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { v: "DRIVER", t: t.aDriver, s: t.aDriverSub },
                 { v: "COMPANY", t: t.aCompany, s: t.aCompanySub },
+                { v: "AGENCY", t: t.aAgency, s: t.aAgencySub },
               ].map((o) => (
                 <label key={o.v} className="cursor-pointer">
                   <input type="radio" name="role" value={o.v} defaultChecked={initial === o.v} className="peer sr-only" />
-                  <span className="block rounded-xl border-2 border-slate-200 p-3 text-center peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:outline-2 peer-focus-visible:outline-navy-700">
+                  <span className="block h-full rounded-xl border-2 border-slate-200 p-2.5 text-center peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:outline-2 peer-focus-visible:outline-navy-700">
                     <span className="block font-bold text-navy-900">{o.t}</span>
                     <span className="block text-xs text-slate-500">{o.s}</span>
                   </span>

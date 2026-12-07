@@ -126,8 +126,10 @@ export default function Terms() {
         {
           h: "Contact details and fair use",
           body: ul([
-            "Contact details are shared once a booking is confirmed, or with a Company when a Driver responds to a permanent role.",
-            "Don't put phone numbers or email addresses in adverts, profiles, messages or reviews.",
+            "Contact details are shared once a booking is confirmed, or with a Company when a Driver responds to a permanent role. Until then, Companies see a Driver's first name and initial only.",
+            "Only Companies we have verified can search Drivers, open Driver profiles and send invites. To prevent scraping, the number of Driver profiles a Company can open each day is limited.",
+            "Recruitment and staffing agencies must register as an agency. Agencies are labelled as such to Drivers, and Drivers can choose not to be shown to agencies. Registering an agency as an ordinary Company may lead to suspension.",
+            "Don't put phone numbers, email addresses, social media or messaging-app details (e.g. WhatsApp) in adverts, profiles, messages, offers or reviews.",
             "Don't copy, scrape or collect other users' details, or use them for anything other than the job they were shared for.",
             "If fees for Companies are introduced, Companies agree not to use contact details obtained through Drive My Truck to arrange the same work off the platform in order to avoid those fees.",
           ]),

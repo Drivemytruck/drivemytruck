@@ -13,7 +13,8 @@ import { ReliabilityBadges } from "@/components/ReliabilityBadges";
 import { dayRateLabel, windowLabel } from "@/lib/availability";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { ReviewList } from "@/components/Reviews";
-import { Avatar, StatusBadge } from "@/components/ui";
+import { Avatar, StatusBadge, VerifyNotice } from "@/components/ui";
+import { DAILY_PROFILE_VIEWS, canBrowseDrivers, inTouchWith, recordProfileView, shortName, workedWith } from "@/lib/privacy";
 import { inviteDriver } from "@/app/company/actions";
 
 export const metadata: Metadata = { title: "Driver profile" };
@@ -35,6 +36,33 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
   const isSelf = viewer.driver?.id === driver.id;
   if (viewer.role === "DRIVER" && !isSelf) notFound(); // drivers can't browse other drivers
 
+  // Companies: full name only after working together; unverified companies, opted-out drivers
+  // (for agencies) and scraping past the daily limit are stopped here.
+  let displayName = driver.fullName;
+  if (viewer.company) {
+    const c = viewer.company;
+    const [worked, inTouch] = await Promise.all([workedWith(c.id, [driver.id]), inTouchWith(c.id, driver.id)]);
+    if (!worked.has(driver.id)) displayName = shortName(driver.fullName);
+    if (!worked.has(driver.id) && !inTouch) {
+      if (!canBrowseDrivers(c))
+        return (
+          <div className="page max-w-2xl">
+            <VerifyNotice tx={tx} />
+          </div>
+        );
+      if (c.isAgency && driver.hideFromAgencies) notFound();
+      if (!(await recordProfileView(c.id, driver.id)))
+        return (
+          <div className="page max-w-2xl">
+            <div className="card border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+              <p className="font-semibold">⏳ {tx("Daily limit reached")}</p>
+              <p className="mt-1">{tx("To protect drivers, each company can open up to {n} new driver profiles a day. You can still see drivers who applied to your jobs. Try again tomorrow.", { n: DAILY_PROFILE_VIEWS })}</p>
+            </div>
+          </div>
+        );
+    }
+  }
+
   const [summary, reliability] = await Promise.all([
     ratingSummary(driver.user.id),
     reliabilityOf({ userId: driver.user.id, driverId: driver.id }),
@@ -52,9 +80,9 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
     <div className="page max-w-2xl space-y-4">
       <div className="card p-5 text-center sm:p-6">
         <div className="flex justify-center">
-          <Avatar name={driver.fullName} size={84} src={avatarUrl(driver.user)} />
+          <Avatar name={displayName} size={84} src={avatarUrl(driver.user)} />
         </div>
-        <h1 className="h1 mt-3">{driver.fullName}</h1>
+        <h1 className="h1 mt-3">{displayName}</h1>
         <div className="mt-1 flex justify-center">
           <StatusBadge status={driver.verificationStatus} tx={tx} />
         </div>
