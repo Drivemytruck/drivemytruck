@@ -10,20 +10,20 @@ import { changePassword, deleteAccount, setMarketingConsent } from "./actions";
 export const metadata: Metadata = { title: "Account & privacy" };
 
 export default async function AccountPage() {
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const user = await requireUser();
   return (
     <div className="page max-w-2xl space-y-5">
       <div>
-        <h1 className="h1">Account &amp; privacy</h1>
+        <h1 className="h1">{tx("Account & privacy")}</h1>
         <p className="muted">
-          Signed in as <span className="font-medium text-slate-700">{user.email}</span>
+          {tx("Signed in as")} <span className="font-medium text-slate-700">{user.email}</span>
         </p>
       </div>
 
       <section className="card p-5">
         <h2 className="h2">{tx("Change password")}</h2>
-        <p className="muted mt-1">You&apos;ll be signed out on your other devices.</p>
+        <p className="muted mt-1">{tx("You'll be signed out on your other devices.")}</p>
         <ActionForm action={changePassword} className="mt-3 space-y-3">
           <Field label={tx("Current password")}>
             <input className="input" type="password" name="current" autoComplete="current-password" required />
@@ -39,7 +39,7 @@ export default async function AccountPage() {
 
       {user.role !== "ADMIN" && (
         <section className="card p-5">
-          <h2 className="h2">Offers &amp; discounts</h2>
+          <h2 className="h2">{tx("Offers & discounts")}</h2>
           <p className="muted mt-1">
             {tx("Occasional deals from our partners (e.g. CPC training, insurance, accountants). We never sell your details — partners don't get your contact information.")}
           </p>
@@ -49,7 +49,7 @@ export default async function AccountPage() {
               {tx("Yes, send me offers and discounts")}
             </label>
             {user.marketingConsentAt && user.marketingConsent && (
-              <p className="text-xs text-slate-500">You agreed on {dateOnly(user.marketingConsentAt)}.</p>
+              <p className="text-xs text-slate-500">{tx("You agreed on {date}.", { date: dateOnly(user.marketingConsentAt, lang) })}</p>
             )}
             <SubmitButton className="btn-outline btn-sm" pendingText={tx("Saving…")}>
               {tx("Save preference")}
@@ -61,7 +61,7 @@ export default async function AccountPage() {
       <section className="card p-5">
         <h2 className="h2">{tx("Your data")}</h2>
         <p className="muted mt-1">
-          Download a copy of everything we hold about you (UK GDPR right of access). Read how we use it in our{" "}
+          {tx("Download a copy of everything we hold about you (UK GDPR right of access). Read how we use it in our")}{" "}
           <Link href="/privacy" className="underline">
             {tx("privacy policy")}
           </Link>
@@ -72,7 +72,7 @@ export default async function AccountPage() {
         </a>
         {user.termsAcceptedAt && (
           <p className="mt-3 text-xs text-slate-500">
-            You accepted our terms (version {user.termsVersion}) on {dateOnly(user.termsAcceptedAt)}.
+            {tx("You accepted our terms (version {v}) on {date}.", { v: user.termsVersion ?? "", date: dateOnly(user.termsAcceptedAt, lang) })}
           </p>
         )}
       </section>

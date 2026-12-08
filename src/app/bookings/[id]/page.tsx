@@ -20,7 +20,7 @@ import { LATE_CANCEL_HOURS } from "@/lib/reliability";
 export const metadata: Metadata = { title: "Booking" };
 
 export default async function BookingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const { id } = await params;
   const { new: isNew } = await searchParams;
   const user = await requireUser();
@@ -76,7 +76,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           <div>
             <h1 className="h1">{tx("{class} job", { class: licenceLabel(booking.job.licenceClass) })}</h1>
             <p className="mt-1 text-slate-600">
-              🕒 {dateTime(terms.startAt)} · ⏱️ {booking.job.durationHours} h
+              🕒 {dateTime(terms.startAt, lang)} · ⏱️ {booking.job.durationHours} h
             </p>
             <p className="text-slate-600">
               📍 {booking.job.town ? `${booking.job.town}, ` : ""}
@@ -93,7 +93,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           </div>
         </div>
         {booking.job.description && <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{booking.job.description}</p>}
-        {booking.job.requirements && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">Requirements: {booking.job.requirements}</p>}
+        {booking.job.requirements && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{tx("Requirements:")} {booking.job.requirements}</p>}
       </div>
 
       {side !== "ADMIN" && (
@@ -107,7 +107,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {other.phone && (
                 <a href={`tel:${other.phone.replace(/\s/g, "")}`} className="btn-navy">
-                  📞 Call {other.contact ?? other.name.split(" ")[0]}
+                  📞 {tx("Call {name}", { name: other.contact ?? other.name.split(" ")[0] })}
                 </a>
               )}
               <a href={`mailto:${other.email}`} className="btn-outline">
@@ -123,14 +123,14 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           <h2 className="h2">📋 {tx("Shift instructions")}</h2>
           <p className="mt-1 text-sm">
             {booking.instrReadAt ? (
-              <span className="font-semibold text-emerald-700">✅ {tx("Read by the driver · {when}", { when: dateTime(booking.instrReadAt) })}</span>
+              <span className="font-semibold text-emerald-700">✅ {tx("Read by the driver · {when}", { when: dateTime(booking.instrReadAt, lang) })}</span>
             ) : booking.instrOpenedAt ? (
-              <span className="text-sky-800">👀 {tx("Opened by the driver · {when}", { when: dateTime(booking.instrOpenedAt) })}</span>
+              <span className="text-sky-800">👀 {tx("Opened by the driver · {when}", { when: dateTime(booking.instrOpenedAt, lang) })}</span>
             ) : booking.instrSentAt ? (
               <span className="text-slate-600">
                 📨 {win.from.getTime() > now
-                  ? tx("Sent · {when}. The driver can open them from {from}.", { when: dateTime(booking.instrSentAt), from: dateTime(win.from) })
-                  : tx("Sent · {when}. The driver can open them now.", { when: dateTime(booking.instrSentAt) })}
+                  ? tx("Sent · {when}. The driver can open them from {from}.", { when: dateTime(booking.instrSentAt, lang), from: dateTime(win.from, lang) })
+                  : tx("Sent · {when}. The driver can open them now.", { when: dateTime(booking.instrSentAt, lang) })}
               </span>
             ) : (
               <span className="text-amber-800">{tx("Not sent yet. Tell the driver how to get in, where the keys are and what to do — so nobody has to be there at 4am.")}</span>
@@ -173,7 +173,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           {!booking.instrSentAt ? (
             <p className="mt-1 text-sm text-slate-600">{tx("{company} hasn't sent instructions yet. We'll notify you when they do.", { company: booking.company.companyName })}</p>
           ) : now < win.from.getTime() ? (
-            <p className="mt-1 text-sm text-slate-600">🔒 {tx("Instructions from {company} are ready. For security they unlock {when}.", { company: booking.company.companyName, when: dateTime(win.from) })}</p>
+            <p className="mt-1 text-sm text-slate-600">🔒 {tx("Instructions from {company} are ready. For security they unlock {when}.", { company: booking.company.companyName, when: dateTime(win.from, lang) })}</p>
           ) : !instrOpen ? (
             <p className="mt-1 text-sm text-slate-600">{tx("Instructions are hidden after the shift.")}</p>
           ) : (
@@ -192,7 +192,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
               ))}
               <p className="text-xs text-slate-500">🔒 {tx("Please don't share these codes with anyone. They disappear after the shift.")}</p>
               {booking.instrReadAt ? (
-                <p className="font-semibold text-emerald-700">✅ {tx("You confirmed you've read these · {when}", { when: dateTime(booking.instrReadAt) })}</p>
+                <p className="font-semibold text-emerald-700">✅ {tx("You confirmed you've read these · {when}", { when: dateTime(booking.instrReadAt, lang) })}</p>
               ) : (
                 <form action={confirmInstructionsRead}>
                   <input type="hidden" name="bookingId" value={booking.id} />
@@ -221,7 +221,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           )}
           {started && side === "COMPANY" && (
             <details className="rounded-xl border border-slate-200 p-3 text-sm">
-              <summary className="cursor-pointer font-semibold text-brand-700">Driver didn&apos;t turn up?</summary>
+              <summary className="cursor-pointer font-semibold text-brand-700">{tx("Driver didn't turn up?")}</summary>
               <p className="mt-2 text-slate-600">
                 {tx("Reporting a no-show goes on the driver's public record and affects their reliability score. Please only report it if the driver didn't arrive and didn't cancel. The driver can dispute it.")}
               </p>
@@ -290,7 +290,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           ) : (
             <ActionForm action={leaveReview} className="space-y-3">
               <input type="hidden" name="bookingId" value={booking.id} />
-              <h2 className="h2">How was it working with {other.name}?</h2>
+              <h2 className="h2">{tx("How was it working with {name}?", { name: other.name })}</h2>
               <StarInput />
               <textarea
                 name="comment"
@@ -298,7 +298,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
                 maxLength={1000}
                 placeholder={side === "DRIVER" ? tx("Paid on time? Good truck? Easy to work with?") : tx("On time? Professional? Would you book again?")}
               />
-              <p className="text-xs text-slate-500">Reviews are blind: neither side sees the other&apos;s review until both have posted (or 14 days pass).</p>
+              <p className="text-xs text-slate-500">{tx("Reviews are blind: neither side sees the other's review until both have posted (or 14 days pass).")}</p>
               <SubmitButton pendingText={tx("Posting…")}>{tx("Post review")}</SubmitButton>
             </ActionForm>
           )}

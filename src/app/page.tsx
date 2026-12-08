@@ -33,20 +33,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <p className="mt-5 max-w-lg text-lg text-slate-300">
               {t.lead}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register?role=driver" className="btn-primary px-7 py-4 text-base">
+            <div className="mt-8 grid gap-3 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+              <Link href="/register?role=driver" className="btn-primary px-3 py-4 text-base whitespace-nowrap">
                 {t.ctaDriver}
               </Link>
-              <Link href="/register?role=company" className="btn border border-white/40 px-7 py-4 text-base text-white hover:bg-white/10">
+              <Link href="/register?role=company" className="btn border border-white/40 px-3 py-4 text-base whitespace-nowrap text-white hover:bg-white/10">
                 {t.ctaCompany}
               </Link>
-            </div>
-            <p className="mt-3 text-sm text-slate-300">
-              {t.agencyQ}{" "}
-              <Link href="/register?role=agency" className="font-semibold text-white underline underline-offset-4 hover:text-brand-100">
+              <Link href="/register?role=agency" className="btn border border-white/40 px-3 py-4 text-base whitespace-nowrap text-white hover:bg-white/10">
                 {t.ctaAgency}
               </Link>
-            </p>
+            </div>
             <p className="mt-6 text-2xl text-white/80 italic">{t.slogan}</p>
           </div>
           <div className="mx-auto w-full max-w-sm">
@@ -54,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-bold text-navy-900">{t.example.title}</p>
-                  <p className="text-sm text-slate-600">Midlands Freight Ltd <span className="chip bg-emerald-50 text-emerald-700">✓ Verified</span></p>
+                  <p className="text-sm text-slate-600">Midlands Freight Ltd <span className="chip bg-emerald-50 text-emerald-700">✓ {t.example.verified}</span></p>
                   <p className="text-xs text-amber-500">★★★★★ <span className="text-slate-700">4.8 (32)</span></p>
                 </div>
                 <div className="text-right">
@@ -89,10 +86,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       </section>
 
       <section id="how" className="border-y border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-3">
           {[
             { who: t.forDrivers, sub: t.forDriversSub, steps: t.driverSteps, cta: t.joinDriver, href: "/register?role=driver" },
             { who: t.forCompanies, sub: t.forCompaniesSub, steps: t.companySteps, cta: t.postFirst, href: "/register?role=company" },
+            { who: t.forAgencies, sub: t.forAgenciesSub, steps: t.agencySteps, cta: t.joinAgency, href: "/register?role=agency" },
           ].map((col) => (
             <div key={col.who}>
               <h2 className="text-2xl font-extrabold text-navy-900">{col.who}</h2>

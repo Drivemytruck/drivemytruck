@@ -76,7 +76,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
   ];
 
   const firstName = driver.fullName.split(" ")[0];
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const today = await db.availability.findUnique({ where: { driverId_date: { driverId: driver.id, date: todayDate() } } });
   const availableToday = !!today;
   const profileIncomplete = !driver.licenceClasses.length;
@@ -188,7 +188,7 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
                 price: payShort(job.payAmount, job.payType) + (job.kind === "PERMANENT" ? ` · ${tx("Perm")}` : ""),
                 title: tx("{class} driver", { class: job.licenceClass === "C+E" ? "Class 1" : job.licenceClass === "C" ? "Class 2" : "7.5t" }),
                 company: job.company.companyName,
-                when: job.kind === "PERMANENT" ? `${tx("Permanent")} · ${job.schedule ?? ""}` : `${tx(relativeDay(job.startAt))}, ${timeOnly(job.startAt)}`,
+                when: job.kind === "PERMANENT" ? `${tx("Permanent")} · ${job.schedule ?? ""}` : `${tx(relativeDay(job.startAt, lang))}, ${timeOnly(job.startAt, lang)}`,
                 place: job.town ?? job.postcode,
                 distance,
                 badge: job.applications[0]?.status,

@@ -87,7 +87,7 @@ export function DriverCard({
           {driver.experienceYears != null && <span className="chip bg-slate-100 text-slate-700">{tx("{n} yrs exp.", { n: driver.experienceYears })}</span>}
           {driver.skills.slice(0, 6).map((s) => (
             <span key={s} className="chip bg-navy-50 text-navy-800">
-              {s}
+              {tx(s)}
             </span>
           ))}
         </div>

@@ -134,8 +134,8 @@ export default async function CompanyJobPage({
               📍 {job.town ? `${job.town}, ` : ""}
               {job.postcode} ·{" "}
               {perm
-                ? `🗓️ ${job.schedule ?? ""} · ${job.startAsap ? tx("Start ASAP") : tx("Starts {date}", { date: dateOnly(job.startAt) })}${job.employmentType ? ` · ${tx(job.employmentType)}` : ""}`
-                : `🕒 ${dateTime(job.startAt)} · ⏱️ ${job.durationHours} h`}
+                ? `🗓️ ${job.schedule ?? ""} · ${job.startAsap ? tx("Start ASAP") : tx("Starts {date}", { date: dateOnly(job.startAt, lang) })}${job.employmentType ? ` · ${tx(job.employmentType)}` : ""}`
+                : `🕒 ${dateTime(job.startAt, lang)} · ⏱️ ${job.durationHours} h`}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {perm && job.status === "FILLED" ? <span className="chip bg-emerald-50 text-emerald-700">{tx("Hired")}</span> : perm && job.status === "OPEN" && !live ? <span className="chip bg-slate-200 text-slate-700">{tx("Expired")}</span> : perm && live ? null : <StatusBadge status={job.status} tx={tx} />}
@@ -263,7 +263,7 @@ export default async function CompanyJobPage({
                   reliability={reliability.get(d.user.id)}
                   rating={ratings.get(d.user.id)}
                   distance={distance}
-                  availability={day ? [`Available ${windowLabel(day)}`, dayRateLabel(day)].filter(Boolean).join(" · ") : null} tx={tx}
+                  availability={day ? [tx("Available {when}", { when: tx(windowLabel(day)) }), dayRateLabel(day, tx)].filter(Boolean).join(" · ") : null} tx={tx}
                 >
                   <ActionForm action={inviteDriver}>
                     <input type="hidden" name="jobId" value={job.id} />

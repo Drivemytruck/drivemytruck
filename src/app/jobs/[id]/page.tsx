@@ -76,11 +76,11 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <>
               <li>🤝 {tx("Permanent role")}{job.employmentType && ` · ${tx(job.employmentType)}`}</li>
               <li>🗓️ {job.schedule}</li>
-              <li>🕒 {job.startAsap ? tx("Start as soon as possible") : tx("Starts {date}", { date: dateOnly(job.startAt) })}</li>
+              <li>🕒 {job.startAsap ? tx("Start as soon as possible") : tx("Starts {date}", { date: dateOnly(job.startAt, lang) })}</li>
             </>
           ) : (
             <>
-              <li>🕒 {tx("{when} start", { when: dateTime(job.startAt) })}</li>
+              <li>🕒 {tx("{when} start", { when: dateTime(job.startAt, lang) })}</li>
               <li>⏱️ {tx("Approx {h} hours", { h: job.durationHours })}</li>
             </>
           )}

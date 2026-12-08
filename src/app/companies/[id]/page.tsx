@@ -16,7 +16,7 @@ import { AgencyChip, Avatar, StatusBadge } from "@/components/ui";
 export const metadata: Metadata = { title: "Company" };
 
 export default async function CompanyPublicPage({ params }: { params: Promise<{ id: string }> }) {
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const { id } = await params;
   const viewer = await requireUser();
   const company = await db.companyProfile.findUnique({
@@ -45,7 +45,7 @@ export default async function CompanyPublicPage({ params }: { params: Promise<{ 
               <StatusBadge status={company.verificationStatus} tx={tx} />
               {company.isAgency && <AgencyChip tx={tx} />}
               {company.town && <span>📍 {company.town}</span>}
-              <span>· {company._count.bookings} jobs completed</span>
+              <span>· {tx(company._count.bookings === 1 ? "{n} job completed" : "{n} jobs completed", { n: company._count.bookings })}</span>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default async function CompanyPublicPage({ params }: { params: Promise<{ 
                 <Link href={isDriver ? `/jobs/${j.id}` : `/company/jobs/${j.id}`} className="flex items-center justify-between py-3 hover:text-brand-600">
                   <span>
                     <span className="block font-semibold">{licenceLabel(j.licenceClass)} · {j.town ?? j.postcode}</span>
-                    <span className="text-sm text-slate-500">{dateTime(j.startAt)}</span>
+                    <span className="text-sm text-slate-500">{dateTime(j.startAt, lang)}</span>
                   </span>
                   <span className="font-extrabold">{money(j.payAmount)}</span>
                 </Link>

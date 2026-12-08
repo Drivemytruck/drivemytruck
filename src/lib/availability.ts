@@ -38,9 +38,9 @@ export function windowLabel(a: Window) {
   return "any time";
 }
 
-export function dayRateLabel(a: { rateAmount: number | null; rateType: "SHIFT" | "HOURLY" | "ANNUAL" | null }) {
+export function dayRateLabel(a: { rateAmount: number | null; rateType: "SHIFT" | "HOURLY" | "ANNUAL" | null }, tx: (s: string) => string = (s) => s) {
   if (a.rateAmount == null) return null;
-  return `${money(a.rateAmount)}${a.rateType === "HOURLY" ? "/h" : "/shift"}`;
+  return `${money(a.rateAmount)}${a.rateType === "HOURLY" ? "/h" : tx("/shift")}`;
 }
 
 /** Today's date (London) as a UTC-midnight Date, matching how Availability.date is stored. */

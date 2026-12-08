@@ -97,7 +97,7 @@ export default async function DriverProfilePage({ searchParams }: { searchParams
           {tx("Turn this on and companies hiring permanent drivers can find and invite you. It stays on for 30 days — we'll email you to check if you're still looking.")}
         </p>
         {isSeekingPermanent(driver) && driver.permanentUntil && (
-          <p className="mt-2 text-sm font-medium text-emerald-700">✓ Visible to companies until {dateOnly(driver.permanentUntil)}</p>
+          <p className="mt-2 text-sm font-medium text-emerald-700">✓ Visible to companies until {dateOnly(driver.permanentUntil, lang)}</p>
         )}
         <ActionForm action={savePermanentPrefs} className="mt-4 space-y-4">
           <label className="flex items-center gap-3 font-semibold text-navy-900">
@@ -105,8 +105,8 @@ export default async function DriverProfilePage({ searchParams }: { searchParams
             {tx("Yes, I'm open to a permanent / regular job")}
           </label>
           <div>
-            <span className="label">I&apos;d work as</span>
-            <CheckboxGroup name="permEmployment" options={EMPLOYMENT_TYPES} selected={driver.permEmployment} />
+            <span className="label">{tx("I'd work as")}</span>
+            <CheckboxGroup name="permEmployment" options={EMPLOYMENT_TYPES} selected={driver.permEmployment} tx={tx} />
           </div>
           <Field label={tx("Preferred shift pattern")} hint={tx("e.g. Days only, Mon–Fri nights, 4 on 4 off")}>
             <input className="input" name="permSchedule" maxLength={120} defaultValue={driver.permSchedule ?? ""} />
@@ -144,7 +144,7 @@ export default async function DriverProfilePage({ searchParams }: { searchParams
 
           <div>
             <span className="label">{tx("Experience & extras")}</span>
-            <CheckboxGroup name="skills" options={SKILLS} selected={driver.skills} />
+            <CheckboxGroup name="skills" options={SKILLS} selected={driver.skills} tx={tx} />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

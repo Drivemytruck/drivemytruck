@@ -16,12 +16,14 @@ export function CheckboxGroup({
   name,
   options,
   selected = [],
+  tx = (s) => s,
 }: {
   name: string;
   options: readonly { value: string; label: string }[] | readonly string[];
   selected?: string[];
+  tx?: Tx;
 }) {
-  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: tx(o) } : o));
   return (
     <div className="flex flex-wrap gap-2">
       {opts.map((o) => (
@@ -47,7 +49,7 @@ export function Stars({ value, count, size = "sm", tx = (s) => s }: { value: num
       </span>
       <span className="font-semibold text-slate-800">{value.toFixed(1)}</span>
       {count != null && <span className="text-slate-500">({count})</span>}
-      <span className="sr-only">{value} out of 5 stars</span>
+      <span className="sr-only">{tx("{n} out of 5 stars", { n: value.toFixed(1) })}</span>
     </span>
   );
 }

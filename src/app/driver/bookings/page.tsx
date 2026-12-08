@@ -28,7 +28,7 @@ export default async function DriverBookingsPage() {
       orderBy: { updatedAt: "desc" },
     }),
   ]);
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const upcoming = bookings.filter((b) => b.status === "CONFIRMED");
   const past = bookings.filter((b) => b.status !== "CONFIRMED");
   const invites = applications.filter((a) => a.status === "INVITED");
@@ -61,7 +61,7 @@ export default async function DriverBookingsPage() {
               key={a.id}
               href={`/jobs/${a.jobId}`}
               title={`${licenceLabel(a.job.licenceClass)} · ${a.job.company.companyName}`}
-              sub={`${dateTime(a.job.startAt)} · ${a.job.town ?? a.job.postcode}`}
+              sub={`${dateTime(a.job.startAt, lang)} · ${a.job.town ?? a.job.postcode}`}
               right={money(a.job.payAmount)}
               badge="INVITED"
             />
@@ -92,7 +92,7 @@ export default async function DriverBookingsPage() {
               key={b.id}
               href={`/bookings/${b.id}`}
               title={`${licenceLabel(b.job.licenceClass)} · ${b.company.companyName}`}
-              sub={`${dateTime(b.agreedStartAt ?? b.job.startAt)} · ${b.job.town ?? b.job.postcode}`}
+              sub={`${dateTime(b.agreedStartAt ?? b.job.startAt, lang)} · ${b.job.town ?? b.job.postcode}`}
               right={money(b.agreedPayAmount ?? b.job.payAmount)}
               badge="CONFIRMED"
             />
@@ -114,7 +114,7 @@ export default async function DriverBookingsPage() {
               key={a.id}
               href={`/jobs/${a.jobId}`}
               title={`${licenceLabel(a.job.licenceClass)} · ${a.job.company.companyName}`}
-              sub={`${a.job.kind === "PERMANENT" ? `${tx("Permanent")} · ${a.job.schedule ?? ""}` : dateTime(a.job.startAt)} · ${a.job.town ?? a.job.postcode}`}
+              sub={`${a.job.kind === "PERMANENT" ? `${tx("Permanent")} · ${a.job.schedule ?? ""}` : dateTime(a.job.startAt, lang)} · ${a.job.town ?? a.job.postcode}`}
               right={payShort(a.job.payAmount, a.job.payType)}
               badge="APPLIED"
             />
@@ -130,7 +130,7 @@ export default async function DriverBookingsPage() {
               key={b.id}
               href={`/bookings/${b.id}`}
               title={`${licenceLabel(b.job.licenceClass)} · ${b.company.companyName}`}
-              sub={`${dateTime(b.agreedStartAt ?? b.job.startAt)}${b.status === "COMPLETED" && !b.reviews.length ? ` · ⭐ ${tx("Leave a review")}` : ""}`}
+              sub={`${dateTime(b.agreedStartAt ?? b.job.startAt, lang)}${b.status === "COMPLETED" && !b.reviews.length ? ` · ⭐ ${tx("Leave a review")}` : ""}`}
               right={money(b.agreedPayAmount ?? b.job.payAmount)}
               badge={b.status}
             />

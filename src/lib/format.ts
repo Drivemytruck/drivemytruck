@@ -1,4 +1,6 @@
 const TZ = "Europe/London";
+type L = "en" | "pl";
+const loc = (lang?: L) => (lang === "pl" ? "pl-PL" : "en-GB");
 
 export function money(pence: number | null | undefined) {
   if (pence == null) return "—";
@@ -22,8 +24,8 @@ export function payLabel(pence: number | null | undefined, type: PayKind) {
   return `${money(pence)} ${payUnit(type)}`;
 }
 
-export function dateTime(d: Date) {
-  return new Intl.DateTimeFormat("en-GB", {
+export function dateTime(d: Date, lang?: L) {
+  return new Intl.DateTimeFormat(loc(lang), {
     timeZone: TZ,
     weekday: "short",
     day: "numeric",
@@ -33,21 +35,21 @@ export function dateTime(d: Date) {
   }).format(d);
 }
 
-export function dateOnly(d: Date) {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
+export function dateOnly(d: Date, lang?: L) {
+  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d);
 }
 
-export function relativeDay(d: Date) {
+export function relativeDay(d: Date, lang?: L) {
   const fmt = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(x);
   const today = new Date();
   const tomorrow = new Date(Date.now() + 86400000);
   if (fmt(d) === fmt(today)) return "Today";
   if (fmt(d) === fmt(tomorrow)) return "Tomorrow";
-  return dateOnly(d);
+  return dateOnly(d, lang);
 }
 
-export function timeOnly(d: Date) {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
+export function timeOnly(d: Date, lang?: L) {
+  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
 }
 
 /** YYYY-MM-DD for "today" in London. */

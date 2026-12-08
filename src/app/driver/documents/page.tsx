@@ -12,7 +12,7 @@ import { decrypt } from "@/lib/crypto";
 export const metadata: Metadata = { title: "My documents" };
 
 export default async function DocumentsPage() {
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const { driver } = await requireDriver();
   const docs = await db.driverDocument.findMany({ where: { driverId: driver.id } });
   const byType = new Map(docs.map((d) => [d.type, d]));
@@ -31,7 +31,7 @@ export default async function DocumentsPage() {
             <li>{tx("We never ask for photos or scans of your documents.")}</li>
             <li>{tx("Document numbers are encrypted, and only our verification team can see them.")}</li>
             <li>{tx("Companies only see “✓ Verified” — never your numbers.")}</li>
-            <li>Your DVLA check code is deleted as soon as we&apos;ve checked it.</li>
+            <li>{tx("Your DVLA check code is deleted as soon as we've checked it.")}</li>
           </ul>
           <a href="/security" className="mt-1 inline-block font-semibold underline">
             {tx("How we protect your data →")}
@@ -55,7 +55,7 @@ export default async function DocumentsPage() {
             {doc?.status === "REJECTED" && doc.adminNote && (
               <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">Note from us: {doc.adminNote}</p>
             )}
-            {doc?.expiresAt && <p className="mt-2 text-xs text-slate-500">{tx("Expires {date}", { date: dateOnly(doc.expiresAt) })}</p>}
+            {doc?.expiresAt && <p className="mt-2 text-xs text-slate-500">{tx("Expires {date}", { date: dateOnly(doc.expiresAt, lang) })}</p>}
             <ActionForm action={saveDocument} className="mt-4 space-y-3">
               <input type="hidden" name="type" value={meta.type} />
               <div className="grid gap-3 sm:grid-cols-2">
@@ -67,11 +67,11 @@ export default async function DocumentsPage() {
                     label={tx("DVLA check code")}
                     hint={
                       <>
-                        Get one at{" "}
+                        {tx("Get one at")}{" "}
                         <a href="https://www.gov.uk/view-driving-licence" target="_blank" rel="noreferrer" className="underline">
                           {tx("gov.uk/view-driving-licence")}
                         </a>{" "}
-                        (valid 21 days)
+                        {tx("(valid 21 days)")}
                       </>
                     }
                   >

@@ -86,7 +86,7 @@ export default async function FindDriversPage({
 
   const dayFmt = new Intl.DateTimeFormat(lang === "pl" ? "pl-PL" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const availText = (slot: (typeof list)[number]["slot"]) =>
-    slot ? [dayFmt.format(slot.date), tx(windowLabel(slot)), dayRateLabel(slot)].filter(Boolean).join(" · ") : null;
+    slot ? [dayFmt.format(slot.date), tx(windowLabel(slot)), dayRateLabel(slot, tx)].filter(Boolean).join(" · ") : null;
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     const merged: Record<string, string | undefined> = {

@@ -56,7 +56,7 @@ export function ReviewList({
             <li key={r.id} className="py-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-slate-800">{r.authorName}</span>
-                <span className="text-xs text-slate-400">{dateOnly(r.createdAt)}</span>
+                <span className="text-xs text-slate-400">{dateOnly(r.createdAt, tx.lang)}</span>
               </div>
               <Stars value={r.rating} tx={tx} />
               {r.comment && <p className="mt-1 text-sm text-slate-700">{r.comment}</p>}

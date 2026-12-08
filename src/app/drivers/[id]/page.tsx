@@ -20,7 +20,7 @@ import { inviteDriver } from "@/app/company/actions";
 export const metadata: Metadata = { title: "Driver profile" };
 
 export default async function DriverPublicPage({ params }: { params: Promise<{ id: string }> }) {
-  const { tx } = await getTx();
+  const { tx, lang } = await getTx();
   const { id } = await params;
   const viewer = await requireUser();
   const driver = await db.driverProfile.findUnique({
@@ -73,7 +73,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
           canDriveClass(driver.licenceClasses, j.licenceClass),
         )
       : [];
-  const fmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const fmt = new Intl.DateTimeFormat(lang === "pl" ? "pl-PL" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const docs = new Map(driver.documents.map((d) => [d.type, d]));
 
   return (
@@ -93,7 +93,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="text-lg font-extrabold text-navy-900">{driver.rateAmount != null ? money(driver.rateAmount) : "—"}</p>
-            <p className="text-[11px] text-slate-500">{driver.rateType === "HOURLY" ? "per hour" : "per shift"}</p>
+            <p className="text-[11px] text-slate-500">{tx(driver.rateType === "HOURLY" ? "per hour" : "per shift")}</p>
           </div>
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="text-lg font-extrabold text-navy-900">{driver.experienceYears ?? "—"}</p>
@@ -101,7 +101,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
           </div>
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="text-lg font-extrabold text-navy-900">{reliability.score != null ? `${reliability.score}%` : "—"}</p>
-            <p className="text-[11px] text-slate-500">reliable · {driver._count.bookings} jobs</p>
+            <p className="text-[11px] text-slate-500">{tx(driver._count.bookings === 1 ? "reliable · {n} job" : "reliable · {n} jobs", { n: driver._count.bookings })}</p>
           </div>
         </div>
         <div className="mt-3 flex justify-center">
@@ -112,7 +112,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
           <div className="mt-4 flex flex-wrap justify-center gap-1.5">
             {driver.skills.map((s) => (
               <span key={s} className="chip bg-navy-50 text-navy-800">
-                {s}
+                {tx(s)}
               </span>
             ))}
           </div>
@@ -148,8 +148,8 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
           <div className="mt-3 flex flex-wrap gap-1.5">
             {driver.availability.map((a) => (
               <span key={a.id} className="chip bg-emerald-50 text-emerald-800">
-                {fmt.format(a.date)} · {windowLabel(a)}
-                {dayRateLabel(a) && ` · ${dayRateLabel(a)}`}
+                {fmt.format(a.date)} · {tx(windowLabel(a))}
+                {dayRateLabel(a) && ` · ${dayRateLabel(a, tx)}`}
               </span>
             ))}
           </div>
@@ -167,7 +167,7 @@ export default async function DriverPublicPage({ params }: { params: Promise<{ i
               <select name="jobId" className="input" required>
                 {openJobs.map((j) => (
                   <option key={j.id} value={j.id}>
-                    {licenceLabel(j.licenceClass)} · {j.town ?? j.postcode} · {dateTime(j.startAt)} · {money(j.payAmount)}
+                    {licenceLabel(j.licenceClass)} · {j.town ?? j.postcode} · {dateTime(j.startAt, lang)} · {money(j.payAmount)}
                   </option>
                 ))}
               </select>

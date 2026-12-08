@@ -59,13 +59,13 @@ export function JobCard({ job, href, tx = (s) => s }: { job: JobCardData; href: 
           <>
             <p>🗓️ {job.schedule}</p>
             <p>
-              🕒 {job.startAsap ? tx("Start ASAP") : tx("Starts {date}", { date: dateOnly(job.startAt) })}
+              🕒 {job.startAsap ? tx("Start ASAP") : tx("Starts {date}", { date: dateOnly(job.startAt, tx.lang) })}
               {job.employmentType && ` · ${tx(job.employmentType)}`}
             </p>
           </>
         ) : (
           <p>
-            🕒 {tx("{day}, {time} start · approx {h} h", { day: tx(relativeDay(job.startAt)), time: timeOnly(job.startAt), h: job.durationHours })}
+            🕒 {tx("{day}, {time} start · approx {h} h", { day: tx(relativeDay(job.startAt, tx.lang)), time: timeOnly(job.startAt, tx.lang), h: job.durationHours })}
           </p>
         )}
         {(job.jobType || job.vehicleType) && <p>🚛 {[job.jobType, job.vehicleType].filter(Boolean).join(" · ")}</p>}

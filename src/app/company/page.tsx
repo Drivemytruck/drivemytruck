@@ -245,7 +245,7 @@ export default async function CompanyHome() {
                 </span>
                 <span className="text-sm text-slate-500">
                   {licenceLabel(j.licenceClass)} ·{" "}
-                  {dateTime(j.booking?.agreedStartAt ?? j.startAt)}
+                  {dateTime(j.booking?.agreedStartAt ?? j.startAt, lang)}
                 </span>
               </span>
               <span className="btn-navy btn-sm">{tx("Complete")}</span>
@@ -271,7 +271,7 @@ export default async function CompanyHome() {
                 <p className="text-sm text-slate-500">
                   {j.kind === "PERMANENT"
                     ? `${tx("Permanent")} · ${j.schedule ?? ""}`
-                    : dateTime(j.booking?.agreedStartAt ?? j.startAt)}
+                    : dateTime(j.booking?.agreedStartAt ?? j.startAt, lang)}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {j.kind === "PERMANENT" && j.status === "OPEN" ? (
@@ -279,7 +279,7 @@ export default async function CompanyHome() {
                       <span
                         className={`chip ${daysLeft(j.expiresAt) <= 3 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`}
                       >
-                        Live · {daysLeft(j.expiresAt)}d left
+                        {tx("Live · {n}d left", { n: daysLeft(j.expiresAt) })}
                       </span>
                     ) : (
                       <span className="chip bg-slate-200 text-slate-700">
@@ -295,10 +295,9 @@ export default async function CompanyHome() {
                   )}
                   {j.status === "OPEN" && j._count.applications > 0 && (
                     <span className="chip bg-brand-500 text-white">
-                      {j._count.applications}{" "}
                       {j.kind === "PERMANENT"
-                        ? "interested"
-                        : "available driver(s)"}
+                        ? tx("{n} interested", { n: j._count.applications })
+                        : tx(j._count.applications === 1 ? "{n} available driver" : "{n} available drivers", { n: j._count.applications })}
                     </span>
                   )}
                   {j.booking && j.status !== "CANCELLED" && (
