@@ -41,6 +41,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 {t.ctaCompany}
               </Link>
             </div>
+            <p className="mt-3 text-sm text-slate-300">
+              {t.agencyQ}{" "}
+              <Link href="/register?role=agency" className="font-semibold text-white underline underline-offset-4 hover:text-brand-100">
+                {t.ctaAgency}
+              </Link>
+            </p>
             <p className="mt-6 text-2xl text-white/80 italic">{t.slogan}</p>
           </div>
           <div className="mx-auto w-full max-w-sm">

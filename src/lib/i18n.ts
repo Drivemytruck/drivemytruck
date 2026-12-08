@@ -38,6 +38,8 @@ const en = {
     lead: "Drive My Truck connects HGV drivers with transport companies that need reliable, verified drivers — for one-off shifts or permanent roles. Simple. Fast. Fair.",
     ctaDriver: "I'm a Driver →",
     ctaCompany: "I'm a Company →",
+    agencyQ: "Recruitment agency?",
+    ctaAgency: "Register as an agency →",
     slogan: "Keep Britain Moving",
     example: {
       title: "Class 1 (C+E) driver",
@@ -147,6 +149,8 @@ const pl: Dict = {
     lead: "Drive My Truck łączy kierowców HGV z firmami transportowymi, które potrzebują sprawdzonych kierowców — na pojedyncze zmiany albo na stałe. Prosto. Szybko. Uczciwie.",
     ctaDriver: "Jestem kierowcą →",
     ctaCompany: "Jestem firmą →",
+    agencyQ: "Agencja pracy?",
+    ctaAgency: "Zarejestruj się jako agencja →",
     slogan: "Keep Britain Moving",
     example: {
       title: "Kierowca Class 1 (C+E)",
